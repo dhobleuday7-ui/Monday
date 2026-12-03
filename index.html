@@ -1,0 +1,28 @@
+// render-producer.js
+import { createRenderJob, executeRenderJob } from "@hyperframes/producer";
+
+async function main() {
+  const job = createRenderJob({
+    fps: 30,
+    quality: "high",
+    format: "mp4",
+  });
+
+  const PROJECT_DIR = "./my-project";  // तुमच्या index.html चे फोल्डर
+  const OUTPUT_PATH = "./output.mp4";
+
+  await executeRenderJob(
+    job,
+    PROJECT_DIR,
+    OUTPUT_PATH,
+    (currentJob, message) => {
+      console.log(`${Math.round(currentJob.progress)}% ${message ?? ""}`);
+    }
+  );
+
+  console.log("पूर्ण झाले:", OUTPUT_PATH);
+}
+
+main().catch((err) => {
+  console.error("रेंडर अयशस्वी:", err);
+});
