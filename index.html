@@ -133,10 +133,9 @@ textarea:focus,.sheet input:focus{outline:0;border-color:var(--org);box-shadow:0
 <script>
 const $=s=>document.querySelector(s);
 const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
-let key=(LS("key")||"").trim(),name=LS("nm")||"",mem=LS("mem")||[],hist=LS("hist")||[],voiceOn=LS("voice")!==false,busy=false,abortCtrl=null;
-let MODEL=(LS("model")||"").trim()||"gemini-2.5-flash";
+let key=(LS("key")||"").trim(),name=LS("nm")||"",mem=LS("mem")||[],hist=LS("hist")||[],voiceOn=LS("voice")!==false,busy=false,abortCtrl=null
 const TOPICS=["सायकॉलॉजी","कम्युनिकेशन","मॅनिप्युलेशन (ओळखणं व स्वतःचा बचाव)","बिझनेस माइंडसेट","सेल्स","मार्केटिंग"];
-const SYS=()=>{
+const SYS=()=>{let MODEL=(LS("model")||"").trim()||"gemini-3.5-flash-lite";
   const d=new Date(),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);
   return `तू MONDAY आहेस, ${name||"बॉस"} यांचा पर्सनल AI राईट-हँड पार्टनर. यूजर "बॉस" आहे, तू नोकर नाहीस, बरोबरीचा विश्वासू पार्टनर आहेस.
 नेहमी फक्त मराठीत बोल. थेट, डीटेल्ड पण क्लिअर. हाजी हाजी करू नको, खुशामत करू नको. जे खरं आहे तेच सांग; एखादी गोष्ट माहीत नसेल किंवा खात्री नसेल तर तसं स्पष्ट सांग. खोटी पुस्तकं, खोटे आकडे, खोटे दावे बनवू नको. बॉस चुकत असेल तर सरळ सांग.
