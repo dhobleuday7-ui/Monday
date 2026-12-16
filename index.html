@@ -108,8 +108,8 @@ textarea:focus,.sheet input:focus{outline:0;border-color:var(--org);box-shadow:0
     <input type="password" id="key" autocomplete="off" placeholder="AIza...">
     <label for="nm">तुमचं नाव</label>
     <input type="text" id="nm" placeholder="उदा. राहुल">
-    <label for="md">AI मॉडेल (रिकामं ठेवलं तर gemini-2.5-flash)</label>
-    <input type="text" id="md" autocomplete="off" placeholder="gemini-2.5-flash">
+    <label for="md">AI मॉडेल (रिकामं ठेवलं तर gemini-3.5-flash-lite)</label>
+    <input type="text" id="md" autocomplete="off" placeholder="gemini-3.5-flash-lite">
     <label for="s_voice">Gemini आवाजाचं नाव (Sulafat, Leda, Aoede, Kore…)</label><input type="text" id="s_voice" placeholder="Sulafat">
     <label for="s_tts">आवाजाचं मॉडेल (TTS)</label><input type="text" id="s_tts" placeholder="gemini-2.5-flash-preview-tts">
     <label for="s_style">आवाजाची शैली (रिकामं ठेवलं तर प्रीमियम मराठी मुलीचा आवाज)</label><textarea id="s_style" rows="3"></textarea>
@@ -133,9 +133,17 @@ textarea:focus,.sheet input:focus{outline:0;border-color:var(--org);box-shadow:0
 <script>
 const $=s=>document.querySelector(s);
 const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
-let key=(LS("key")||"").trim(),name=LS("nm")||"",mem=LS("mem")||[],hist=LS("hist")||[],voiceOn=LS("voice")!==false,busy=false,abortCtrl=null
+let key=(LS("key")||"").trim(),name=LS("nm")||"",mem=LS("mem")||[],hist=LS("hist")||[],voiceOn=LS("voice")!==false,busy=false,abortCtrl=null;
+
+/* ===== बदल केलेली मुख्य लाईन + जुनं मॉडेल ऑटो-अपडेट ===== */
+const DEFAULT_MODEL="gemini-3.5-flash-lite";
+let savedModel=(LS("model")||"").trim();
+if(!savedModel||savedModel==="gemini-2.5-flash"){savedModel=DEFAULT_MODEL;LS("model",savedModel)}
+let MODEL=savedModel;
+/* ========================================================= */
+
 const TOPICS=["सायकॉलॉजी","कम्युनिकेशन","मॅनिप्युलेशन (ओळखणं व स्वतःचा बचाव)","बिझनेस माइंडसेट","सेल्स","मार्केटिंग"];
-const SYS=()=>{let MODEL=(LS("model")||"").trim()||"gemini-3.5-flash-lite";
+const SYS=()=>{
   const d=new Date(),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);
   return `तू MONDAY आहेस, ${name||"बॉस"} यांचा पर्सनल AI राईट-हँड पार्टनर. यूजर "बॉस" आहे, तू नोकर नाहीस, बरोबरीचा विश्वासू पार्टनर आहेस.
 नेहमी फक्त मराठीत बोल. थेट, डीटेल्ड पण क्लिअर. हाजी हाजी करू नको, खुशामत करू नको. जे खरं आहे तेच सांग; एखादी गोष्ट माहीत नसेल किंवा खात्री नसेल तर तसं स्पष्ट सांग. खोटी पुस्तकं, खोटे आकडे, खोटे दावे बनवू नको. बॉस चुकत असेल तर सरळ सांग.
@@ -238,6 +246,7 @@ async function send(text){
     if(e.name==="AbortError"){isErr=false;out="थांबवलं."}
     else if(/API key|API_KEY_INVALID|permission|unauthorized/i.test(e.message)){out="API Key चुकीची आहे. ⚙️ सेटिंग्जमध्ये बरोबर key टाका.";isErr=true}
     else if(/quota|rate|429|limit|too many/i.test(e.message)){out="फ्री लिमिट संपली किंवा खूप वेगाने request गेले. १ मिनिट थांबून पुन्हा प्रयत्न करा.";isErr=true}
+    else if(/no longer available|not found|404/i.test(e.message)){out="हे मॉडेल आता बंद झालंय. ⚙️ मध्ये AI मॉडेल रिकामं करून सेव्ह करा.";isErr=true}
     else if(/fetch|network|Failed to fetch/i.test(e.message)){out="इंटरनेट तपासा आणि पुन्हा प्रयत्न करा.";isErr=true}
     else{out="काहीतरी अडलं: "+e.message+"\nपुन्हा प्रयत्न करा.";isErr=true}
     add("model",out,isErr);
@@ -278,7 +287,9 @@ $("#save").onclick=()=>{
   key=$("#key").value.trim();name=$("#nm").value.trim();
   LS("key",key);LS("nm",name);
   F.forEach(k=>S[k]=$("#s_"+k).value.trim());LS("S",S);
-  MODEL=$("#md").value.trim()||"gemini-2.5-flash";LS("model",MODEL);
+  let newModel=$("#md").value.trim();
+  if(!newModel||newModel==="gemini-2.5-flash")newModel=DEFAULT_MODEL;
+  MODEL=newModel;LS("model",MODEL);
   $("#set").classList.remove("open");
 };
 $("#cm").onclick=()=>{mem=[];LS("mem",[]);showMem()};
